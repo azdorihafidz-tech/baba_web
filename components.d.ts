@@ -30,6 +30,7 @@ declare module 'vue' {
     KodeNoIdFields: typeof import('./src/components/ui/KodeNoIdFields.vue')['default']
     KursiTujuan: typeof import('./src/components/mutasi/KursiTujuan.vue')['default']
     LaporanToko: typeof import('./src/components/toko/LaporanToko.vue')['default']
+    LencanaApresiasi: typeof import('./src/components/ui/LencanaApresiasi.vue')['default']
     Lonceng: typeof import('./src/components/notifikasi/Lonceng.vue')['default']
     Main: typeof import('./src/components/layouts/admin/Main.vue')['default']
     MutasiBagan: typeof import('./src/components/mutasi/MutasiBagan.vue')['default']

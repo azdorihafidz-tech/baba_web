@@ -47,7 +47,7 @@ export const MULAI_CEPAT = {
     { t: "Menggulir daftar & tabel", j: "Daftar akun dan tabel digulir di dalam kotaknya sendiri (geser di dalam kotak). Kolom cari, judul kolom, dan tombol halaman berikutnya tetap terlihat, jadi tidak perlu menggulir halaman sampai bawah." },
     { t: "Menyaring daftar", j: "Di Input Data, Verifikasi ID, Akun Belum Approve, Document Belum Approve, dan Mutasi ada baris filter yang sama: kolom cari (nama / No ID), pilihan Cabang, dan tombol jabatan beserta jumlahnya (TM, MVO, Regional, FO, GM, Supplier, Dist, Reseller). Klik tombol jabatan untuk menampilkan jabatan itu saja, klik Semua untuk kembali. Di HP, Cabang, tombol status, dan tombol jabatan ada di dalam tombol ⚙ Saring di samping kolom cari: ketuk Saring, pilih, lalu Tampilkan hasil. Filter yang sedang aktif tampil di bawah kolom cari (mis. Belum aktif ✕, GM ✕); ketuk ✕ untuk menghapusnya, atau Hapus semua. Angka di tombol Saring = jumlah filter yang aktif." },
     { t: "Angka merah di menu", j: "Menunjukkan pekerjaan yang menunggu Anda. Chat: pesan baru. Akun Belum Approve: pendaftar yang belum Anda approve. Document Belum Approve: dokumen yang sedang giliran Anda setujui. Verifikasi ID (superadmin): akun yang semua uplinenya sudah approve. Di HP, angka menu yang tersimpan di Lainnya dijumlah di tombol Lainnya. Angka berkurang sendiri setelah pekerjaannya selesai." },
-    { t: "Lonceng notifikasi 🔔", j: "Tombol lonceng di kanan atas berisi kabar untuk Anda; angka merahnya = notifikasi yang belum dibaca. Kabar baru juga muncul sebentar di atas layar (tekan Lihat) disertai bunyi “ting”; pesan chat baru berbunyi lebih lembut (tidak berbunyi untuk grup yang sedang dibuka). Bunyi hanya keluar selama aplikasi terbuka dan setelah Anda pernah mengetuk layar sekali. Matikan / nyalakan di bagian bawah panel lonceng: Suara notifikasi & chat (berlaku untuk HP/laptop itu saja). Ketuk satu notifikasi untuk langsung membuka halamannya, atau tekan Tandai semua dibaca. Isinya: pendaftar baru yang mencantumkan Anda sebagai upline, dokumen yang giliran Anda approve, akun Anda sudah aktif, downline baru sudah aktif, dokumen RO Anda disetujui, posisi Anda berubah lewat Mutasi Jabatan, downline langsung baru dari Mutasi, dan perubahan hak Anda di menu Hak Akses. Superadmin hanya menerima yang menunggu tindakannya: akun siap diverifikasi dan dokumen menunggu persetujuan akhir." },
+    { t: "Lonceng notifikasi 🔔", j: "Tombol lonceng di kanan atas berisi kabar untuk Anda; angka merahnya = notifikasi yang belum dibaca. Kabar baru juga muncul sebentar di atas layar (tekan Lihat) disertai bunyi “ting”; pesan chat baru berbunyi lebih lembut (tidak berbunyi untuk grup yang sedang dibuka). Bunyi hanya keluar selama aplikasi terbuka dan setelah Anda pernah mengetuk layar sekali. Matikan / nyalakan di bagian bawah panel lonceng: Suara notifikasi & chat (berlaku untuk HP/laptop itu saja). Ketuk satu notifikasi untuk langsung membuka halamannya, atau tekan Tandai semua dibaca. Isinya: pendaftar baru yang mencantumkan Anda sebagai upline, dokumen yang giliran Anda approve, akun Anda sudah aktif, downline baru sudah aktif, dokumen RO Anda disetujui, posisi Anda berubah lewat Mutasi Jabatan, downline langsung baru dari Mutasi, jabatan apresiasi yang Anda terima atau dicabut, dan perubahan hak Anda di menu Hak Akses. Superadmin hanya menerima yang menunggu tindakannya: akun siap diverifikasi dan dokumen menunggu persetujuan akhir." },
     { t: "Butuh bantuan di suatu halaman?", j: "Tekan tombol ❓ Cara Pakai di bagian atas untuk melihat panduan halaman yang sedang dibuka." },
     { t: "Kamus Menu 📖", j: "Tombol Kamus di bagian atas (di samping Cara Pakai) menjelaskan menu yang sedang dibuka: untuk apa, apa yang harus ada dulu supaya menu muncul, dan apa akibat setiap tombol ke data, RO, stok, dan lonceng. Semua penjelasan ada di menu Kamus Menu, bisa dicari dengan kata sehari-hari (mis. ro belum masuk, belanja ke upline)." },
   ],
@@ -691,6 +691,60 @@ export const PANDUAN = [
     gambar: [
       { src: "/panduan/mutasi-pratinjau.jpg", ket: "Mutasi Baru: downline yang ikut dan pratinjau perubahan upline / No ID" },
       { src: "/panduan/mutasi-saran.jpg", ket: "Saran RO: target per jabatan dan daftar saran" },
+    ],
+  },
+  {
+    id: "jabatan-apresiasi",
+    route: "/admin/jabatan-apresiasi",
+    menu: "Jabatan Apresiasi",
+    icon: "mdi-medal",
+    peran: "superadmin",
+    ringkas: "Memberi gelar penghargaan ke member tertentu, tampil sebagai lencana di samping namanya.",
+    kegunaan:
+      "Jabatan apresiasi adalah gelar penghargaan untuk member tertentu, terpisah dari jabatan struktur. Founder yang diberi apresiasi tetap Founder: No ID, upline, hak, dan RO-nya tidak berubah. Apresiasi melekat pada orangnya, jadi tetap ikut saat ia dimutasi.",
+    langkah: [
+      {
+        judul: "Membuat jenis apresiasi",
+        isi: [
+          "Buka tab Jenis Apresiasi, lalu tekan Tambah jenis.",
+          "Isi Nama apresiasi dan Singkatan (maksimal 12 huruf, tampil di lencana), lalu pilih Ikon dan Warna. Contoh lencananya langsung terlihat.",
+          "Jabatan yang boleh menerima: pilih satu atau beberapa jabatan. Kosong berarti semua jabatan boleh.",
+          "Urutan menentukan lencana mana yang tampil lebih dulu bila satu orang punya beberapa apresiasi. Tekan Simpan.",
+        ],
+      },
+      {
+        judul: "Memberi apresiasi",
+        isi: [
+          "Tekan Beri Apresiasi di tab Penerima.",
+          "Cari Member dengan nama, No ID, username, atau No. Member (BP-00284).",
+          "Pilih Jenis apresiasi. Jenis yang tidak cocok dengan jabatan member tidak bisa dipilih dan ada keterangan sebabnya.",
+          "Isi Mulai. Berakhir boleh dikosongkan bila berlaku seterusnya.",
+          "Isi Alasan (wajib, dibaca oleh penerimanya), lalu tekan Simpan. Member mendapat kabar lewat lonceng.",
+        ],
+      },
+      {
+        judul: "Mencabut apresiasi",
+        isi: [
+          "Di tab Penerima, tekan Cabut pada kartu member, isi Alasan, lalu tekan Cabut.",
+          "Lencananya hilang dari semua menu dan member diberi tahu lewat lonceng. Catatannya tetap ada di tab Riwayat.",
+        ],
+      },
+      {
+        judul: "Mencari penerima",
+        isi: [
+          "Tab Penerima menampilkan apresiasi yang sedang Berlaku. Pilih Belum mulai, Berakhir, atau Semua untuk melihat yang lain; saring juga dengan Cabang dan jenis apresiasi. Di HP saringan ada di tombol Saring.",
+        ],
+      },
+    ],
+    tips: [
+      "Satu orang boleh punya beberapa apresiasi, tetapi jenis yang sama tidak boleh bertumpuk tanggalnya.",
+      "Setelah lewat tanggal Berakhir, lencana hilang sendiri tanpa perlu dicabut.",
+      "Jenis yang pernah diberikan tidak bisa dihapus. Nonaktifkan lewat tombol pensil: tidak bisa diberikan lagi, penerima lama tetap memilikinya.",
+    ],
+    tanya: [
+      { t: "Apakah apresiasi mengubah jabatan atau hak akun?", j: "Tidak. Jabatan struktur, No ID, upline, hak approve, dan RO tetap sama." },
+      { t: "Siapa yang bisa melihat?", j: "Semua member bisa melihat lencananya. Alasannya hanya terlihat oleh superadmin dan penerimanya." },
+      { t: "Kenapa akun tidak bisa dihapus?", j: "Akun yang masih memegang apresiasi tidak bisa dihapus. Cabut dulu apresiasinya di menu ini." },
     ],
   },
   {

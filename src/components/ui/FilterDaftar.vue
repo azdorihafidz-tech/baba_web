@@ -74,7 +74,7 @@
               </div>
             </template>
             <template v-if="daftarJabatan.length">
-              <div class="fd-label">Jabatan</div>
+              <div class="fd-label">{{ labelJabatan }}</div>
               <div class="fd-chips fd-chips--sheet">
                 <button type="button" class="fd-chip" :class="{ aktif: !jabatan }" @click="emit('update:jabatan', null)">
                   Semua <b>{{ totalJabatan }}</b>
@@ -109,6 +109,7 @@ const props = defineProps({
   daftarJabatan: { type: Array, default: () => [] }, // [{ id, name, jumlah }]
   daftarCabang: { type: Array, default: () => [] }, // ['BDG', 'MDN', …] — disembunyikan bila hanya satu
   daftarStatus: { type: Array, default: () => [] }, // [{ value, label, jumlah }]
+  labelJabatan: { type: String, default: "Jabatan" }, // judul kelompok tombol di panel HP (mis. "Jenis apresiasi")
   placeholder: { type: String, default: "Cari nama / No ID" },
 });
 const emit = defineEmits(["update:q", "update:jabatan", "update:cabang", "update:status"]);

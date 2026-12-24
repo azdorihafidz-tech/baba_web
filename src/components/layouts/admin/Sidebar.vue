@@ -108,6 +108,7 @@ export default {
           ["mdi-file-document-alert", "Document Belum Approve", "/admin/documentbelumapprove"],
           // ["mdi-file-document-alert", "Pending Approval Documen", "/admin/pendingapprovaldocumen"],
           ["mdi-account-switch", "Mutasi Jabatan", "/admin/mutasi"],
+          ["mdi-medal", "Jabatan Apresiasi", "/admin/jabatan-apresiasi"],
           ["mdi-shield-account", "Hak Akses", "/admin/hak-akses"],
           ["mdi-file-document", "Uploud Documentasi", "/admin/uplouddocumentasi"],
           ["mdi-store", "Store", "/admin/store"],
@@ -232,6 +233,7 @@ export default {
         "Document Belum Approve": "Dokumen",
         "Uploud Documentasi": "Dokumentasi",
         "Mutasi Jabatan": "Mutasi",
+        "Jabatan Apresiasi": "Apresiasi",
         "Store": "Store",
       };
       return shortTexts[text] || text.split(" ")[0];

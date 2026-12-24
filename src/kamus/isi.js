@@ -331,6 +331,26 @@ export const KAMUS = [
     kata: "data cabang provinsi kode cabang pimpinan warna foto ruang kota",
   },
   {
+    id: "jabatan-apresiasi", route: "/admin/jabatan-apresiasi", menu: "Jabatan Apresiasi", kelompok: "Pengaturan (superadmin)", icon: "mdi-medal", peran: "superadmin",
+    ringkas: "Gelar penghargaan untuk member tertentu, tampil sebagai lencana di samping nama.",
+    fungsi: "Memberi penghargaan **tanpa** mengubah jabatan struktur, No ID, upline, hak, atau RO.",
+    syarat: ["Khusus superadmin.", "Penerima harus member aktif (bukan superadmin, bukan kursi kosong)."],
+    alur: ["Buat jenis apresiasi", "Beri ke member (tanggal + alasan)", "Lencana tampil & member mendapat lonceng", "Berakhir sendiri menurut tanggal, atau dicabut"],
+    tombol: [
+      { t: "Beri Apresiasi", j: "Lencana tampil untuk semua member mulai tanggal Mulai; member mendapat lonceng; tercatat di Riwayat. Tidak ada data yang dikirim ke ERP." },
+      { t: "Cabut", j: "Lencana hilang dari semua menu, member mendapat lonceng berisi alasannya, tercatat di Riwayat." },
+      { t: "Tambah jenis / pensil", j: "Mengubah nama, ikon, atau warna langsung mengubah lencana semua penerimanya. Mengubah batas jabatan tidak mencabut penerima lama." },
+      { t: "Hapus (tempat sampah)", j: "Hanya ada pada jenis yang belum pernah diberikan." },
+    ],
+    wajib: ["Alasan wajib diisi saat memberi dan mencabut."],
+    jangan: ["Jangan membuat Tipe Akun baru untuk penghargaan. Tipe Akun menentukan No ID, upline, dan approval."],
+    mirip: [
+      { t: "Tipe Akun", j: "Jabatan struktur yang menentukan posisi & No ID." },
+      { t: "Mutasi Jabatan", j: "Memindah posisi orang di struktur; apresiasinya tetap ikut." },
+    ],
+    kata: "apresiasi penghargaan gelar lencana medali bintang prestasi jabatan tambahan badge",
+  },
+  {
     id: "hak-akses", route: "/admin/hak-akses", menu: "Hak Akses", kelompok: "Pengaturan (superadmin)", icon: "mdi-shield-account", peran: "superadmin",
     ringkas: "Hak tambahan per akun (Mutasi per gerbong) dan izin/larangan kemampuan (dokumen, approve, chat).",
     fungsi: "Jabatan = posisi; hak akses = apa yang boleh dikerjakan.",

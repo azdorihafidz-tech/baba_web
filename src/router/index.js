@@ -192,6 +192,15 @@ const routes = [
         },
       },
       {
+        path: "jabatan-apresiasi",
+        name: "jabatan-apresiasi",
+        component: () => import("@/views/admin/JabatanApresiasi.vue"),
+        meta: {
+          title: "Jabatan Apresiasi || BABA PARFUME",
+          requiresAuth: true,
+        },
+      },
+      {
         path: "struktur-excel",
         name: "struktur-excel",
         component: () => import("@/views/admin/ExcelStruktur.vue"),
