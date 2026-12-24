@@ -4,16 +4,17 @@
   <div class="d-flex flex-wrap align-center ga-2 mb-3">
     <v-tabs v-model="tab" color="#B8890F" density="compact" show-arrows>
       <v-tab value="penerima">Penerima ({{ jumlahBerlaku }})</v-tab>
+      <v-tab value="bagan">Bagan</v-tab>
       <v-tab value="jenis">Jenis Apresiasi ({{ jenis.length }})</v-tab>
       <v-tab value="riwayat" @click="muatRiwayat">Riwayat</v-tab>
     </v-tabs>
     <v-spacer />
     <v-btn v-if="tab === 'jenis'" color="primary" prepend-icon="mdi-plus" @click="bukaJenis()">Tambah jenis</v-btn>
-    <v-btn v-else-if="tab === 'penerima'" color="primary" prepend-icon="mdi-medal" @click="bukaBeri()">Beri Apresiasi</v-btn>
+    <v-btn v-else-if="tab !== 'riwayat'" color="primary" prepend-icon="mdi-medal" @click="bukaBeri()">Beri Apresiasi</v-btn>
   </div>
 
-  <!-- ===== Penerima ===== -->
-  <template v-if="tab === 'penerima'">
+  <!-- ===== Penerima & Bagan (saringan yang sama) ===== -->
+  <template v-if="tab === 'penerima' || tab === 'bagan'">
     <FilterDaftar v-model:q="cari" v-model:jabatan="saringJenis" v-model:cabang="saringCabang" v-model:status="saringStatus"
       :daftar-status="daftarStatus" :daftar-jabatan="daftarJenis" :daftar-cabang="daftarCabang" label-jabatan="Jenis apresiasi"
       placeholder="Cari nama / No ID / BP-xxxxx" class="mb-3" />
@@ -25,7 +26,8 @@
         <p v-else-if="!jenis.length">Belum ada jenis apresiasi. Buat dulu di tab Jenis Apresiasi, lalu berikan ke member.</p>
         <p v-else>Belum ada member yang diberi apresiasi. Tekan Beri Apresiasi.</p>
       </div>
-      <div class="kartu-grid">
+      <BaganApresiasi v-if="tab === 'bagan'" :kelompok="kelompokBagan" :urutan-jabatan="urutanJabatan" @pilih="rincian = $event" />
+      <div v-else class="kartu-grid">
         <v-card v-for="a in tersaring.slice(0, batas)" :key="a.id" class="kartu" :class="{ pudar: a.status !== 'berlaku' }" variant="outlined">
           <div class="kartu-atas">
             <LencanaApresiasi :daftar="[a.jenis]" />
@@ -42,7 +44,7 @@
           <div class="kartu-kaki">Diberikan {{ tanggalSingkat(a.created_at) }} oleh {{ a.created_by || '-' }}</div>
         </v-card>
       </div>
-      <div v-if="tersaring.length > batas" class="text-center py-3">
+      <div v-if="tab === 'penerima' && tersaring.length > batas" class="text-center py-3">
         <v-btn variant="text" color="#B8890F" @click="batas += 60">Tampilkan lagi ({{ tersaring.length - batas }})</v-btn>
       </div>
     </div>
@@ -115,6 +117,26 @@
         <v-spacer />
         <v-btn variant="text" @click="dialogBeri = false">Batal</v-btn>
         <v-btn color="primary" variant="flat" :loading="menyimpan" :disabled="!bisaBeri" @click="simpanBeri">Simpan</v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+
+  <!-- Rincian penerima (dari Bagan) -->
+  <v-dialog :model-value="!!rincian" max-width="440" @update:model-value="rincian = null">
+    <v-card v-if="rincian">
+      <v-card-title class="d-flex align-center">Rincian penerima<v-spacer /><v-btn icon="mdi-close" variant="text" aria-label="Tutup" @click="rincian = null" /></v-card-title>
+      <v-card-text>
+        <div class="kartu-atas"><LencanaApresiasi :daftar="[rincian.jenis]" /><b class="kartu-jenis">{{ rincian.jenis.nama }}</b></div>
+        <div class="kartu-nama">{{ rincian.nama }}</div>
+        <div class="meta">{{ rincian.jabatan || '-' }} · {{ rincian.no_id || 'tanpa No ID' }} · {{ rincian.cabang || '-' }} · {{ noMember(rincian.user_id) }}</div>
+        <div class="meta"><span class="status" :class="`status--${rincian.status}`">{{ STATUS[rincian.status] }}</span> {{ masaBerlaku(rincian) }}</div>
+        <div class="kartu-alasan">{{ rincian.alasan }}</div>
+        <div class="kartu-kaki">Diberikan {{ tanggalSingkat(rincian.created_at) }} oleh {{ rincian.created_by || '-' }}</div>
+      </v-card-text>
+      <v-card-actions>
+        <v-btn variant="text" color="error" prepend-icon="mdi-medal-outline" @click="bukaCabut(rincian); rincian = null">Cabut</v-btn>
+        <v-spacer />
+        <v-btn variant="text" @click="rincian = null">Tutup</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -193,6 +215,7 @@ import Cookies from "js-cookie";
 import { API_URL } from "@/config";
 import Breadcrumb from "@/components/ui/Breadcrumb.vue";
 import FilterDaftar from "@/components/ui/FilterDaftar.vue";
+import BaganApresiasi from "@/components/apresiasi/BaganApresiasi.vue";
 import LencanaApresiasi from "@/components/ui/LencanaApresiasi.vue";
 import { noMember, idDariNoMember } from "@/utils/noMember";
 import { bolehUntuk, masaBerlaku, muatApresiasi, tanggalSingkat } from "@/utils/apresiasi";
@@ -268,6 +291,13 @@ const daftarJenis = computed(() => jenis.value
   .filter((j) => j.jumlah || j.id === Number(saringJenis.value)));
 const daftarCabang = computed(() => [...new Set(penerima.value.map((a) => a.cabang).filter(Boolean))].sort());
 
+/* ---------- Bagan: akar = jenis, cabang = penerimanya ---------- */
+const rincian = ref(null);
+const urutanJabatan = computed(() => pilihan.jabatan.map((t) => String(t.id))); // urut jenjang dari backend
+const kelompokBagan = computed(() => jenis.value
+  .map((j) => ({ jenis: j, daftar: tersaring.value.filter((a) => a.jenis_id === j.id) }))
+  .filter((k) => k.daftar.length));
+
 /* ---------- Beri ---------- */
 const hariIni = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 const dialogBeri = ref(false);
@@ -325,7 +355,7 @@ async function kirim(aksi, gagal) {
 async function simpanBeri() {
   if (await kirim(() => api.post("/apresiasi", { ...form, berakhir: form.berakhir || null }), "Gagal memberi apresiasi")) {
     dialogBeri.value = false;
-    tab.value = "penerima";
+    if (tab.value !== "bagan") tab.value = "penerima";
   }
 }
 

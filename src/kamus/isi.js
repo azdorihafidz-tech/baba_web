@@ -52,7 +52,7 @@ export const KAMUS = [
     alur: ["Cari nama / No ID → buka cabang pohon → klik nama untuk detail (No ID, upline, downline langsung, total jaringan)."],
     tombol: [
       { t: "Klik kartu jabatan", j: "Menyorot jabatan itu di pohon. Tidak mengubah data." },
-      { t: "Klik kartu Apresiasi", j: "Menyorot penerima jabatan apresiasi. Kartu ini hanya ada bila ada penerimanya." },
+      { t: "Klik kartu bernama jabatan apresiasi", j: "Membuka pohon sampai ke setiap penerimanya. Satu kartu per jenis, hanya ada bila ada penerimanya. Tidak mengubah data." },
       { t: "Ubah nama Owner", j: "Nama Owner berubah di seluruh aplikasi (tercatat di riwayat akun).", peran: "superadmin" },
     ],
     wajib: [],
@@ -340,6 +340,7 @@ export const KAMUS = [
     alur: ["Buat jenis apresiasi", "Beri ke member (tanggal + alasan)", "Lencana tampil & member mendapat lonceng", "Berakhir sendiri menurut tanggal, atau dicabut"],
     tombol: [
       { t: "Beri Apresiasi", j: "Lencana tampil untuk semua member mulai tanggal Mulai; member mendapat lonceng; tercatat di Riwayat. Tidak ada data yang dikirim ke ERP." },
+      { t: "Tab Bagan", j: "Bagan dengan nama apresiasi di puncak dan penerimanya sebagai cabang. Ketuk member untuk rincian. Tidak mengubah data." },
       { t: "Cabut", j: "Lencana hilang dari semua menu, member mendapat lonceng berisi alasannya, tercatat di Riwayat." },
       { t: "Tambah jenis / pensil", j: "Mengubah nama, ikon, atau warna langsung mengubah lencana semua penerimanya. Mengubah batas jabatan tidak mencabut penerima lama." },
       { t: "Hapus (tempat sampah)", j: "Hanya ada pada jenis yang belum pernah diberikan." },

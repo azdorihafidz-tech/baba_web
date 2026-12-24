@@ -9,6 +9,7 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     Autocomplete: typeof import('./src/components/ui/Autocomplete.vue')['default']
+    BaganApresiasi: typeof import('./src/components/apresiasi/BaganApresiasi.vue')['default']
     Breadcrumb: typeof import('./src/components/ui/Breadcrumb.vue')['default']
     Button: typeof import('./src/components/ui/Button.vue')['default']
     CaraPakai: typeof import('./src/components/panduan/CaraPakai.vue')['default']

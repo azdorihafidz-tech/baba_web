@@ -21,17 +21,23 @@
     </div>
 
     <!-- ── ROLE STAT CARDS ─────────────────────────────────────────────────── -->
-    <div class="stat-row" :class="{ 'stat-row--rapat': kartuTotal.length > 9 }">
-      <div v-for="role in kartuTotal" :key="role" class="stat-card" :style="{
-        borderTopColor: ROLE_COLORS[role],
-        background: activeRoleFilter === role ? ROLE_COLORS[role] : '#18181b',
-      }" @click="onRoleCardClick(role)">
-        <div class="stat-label" :style="{ color: activeRoleFilter === role ? '#fff' : ROLE_COLORS[role] }">{{
-          compact ? (ROLE_SINGKAT[role] || role) : getDisplayRole(role) }}
-        </div>
-        <div class="stat-value" :style="{ color: activeRoleFilter === role ? '#fff' : ROLE_COLORS[role] }">{{
-          roleCounts[role] ?? 0 }}</div>
+    <div class="stat-row" :class="{ 'stat-row--rapat': kartuTotal.length > 9, 'stat-row--adabaris': kartuBaris.length }">
+      <div v-for="k in kartuTotal" :key="k.kunci" class="stat-card" :class="{ 'stat-card--apresiasi': k.apresiasi }" :style="{
+        borderTopColor: k.warna,
+        background: activeRoleFilter === k.kunci ? k.latar : '#18181b',
+      }" :title="k.apresiasi ? `Jabatan apresiasi: ${k.nama}` : null" @click="onRoleCardClick(k.kunci)">
+        <div class="stat-label" :style="{ color: activeRoleFilter === k.kunci ? k.teksAktif : k.warna }">{{ compact ? k.singkat : k.nama }}</div>
+        <div class="stat-value" :style="{ color: activeRoleFilter === k.kunci ? k.teksAktif : k.warna }">{{ roleCounts[k.kunci] ?? 0 }}</div>
       </div>
+    </div>
+    <!-- Jenis apresiasi terlalu banyak untuk ikut baris jabatan: baris tipis sendiri, turun baris bila tidak muat -->
+    <div v-if="kartuBaris.length" class="apr-row">
+      <button v-for="k in kartuBaris" :key="k.kunci" type="button" class="apr-chip" :title="`Jabatan apresiasi: ${k.nama}`" :style="{
+        borderColor: k.warna, color: activeRoleFilter === k.kunci ? k.teksAktif : k.warna,
+        background: activeRoleFilter === k.kunci ? k.latar : '#18181b',
+      }" @click="onRoleCardClick(k.kunci)">
+        <v-icon size="14">{{ k.ikon }}</v-icon><span class="apr-nama">{{ k.nama }}</span><b>{{ roleCounts[k.kunci] ?? 0 }}</b>
+      </button>
     </div>
 
     <!-- ── MAIN BODY ───────────────────────────────────────────────────────── -->
@@ -43,8 +49,8 @@
           <span class="topbar-title" :class="{ 'topbar-title--kosong': !activeRoleFilter }">
             akun Hierarki
             <v-chip v-if="activeRoleFilter" size="x-small" closable
-              :style="{ background: ROLE_COLORS[activeRoleFilter] + '22', color: ROLE_COLORS[activeRoleFilter], border: `1px solid ${ROLE_COLORS[activeRoleFilter]}55` }"
-              @click:close="onRoleCardClick(activeRoleFilter)">{{ getDisplayRole(activeRoleFilter) }}</v-chip>
+              :style="{ padding: '0 8px', background: '#18181b', color: kartuAktif?.warna, border: `1px solid ${kartuAktif?.warna}` }"
+              @click:close="onRoleCardClick(activeRoleFilter)">{{ kartuAktif?.nama }}</v-chip>
           </span>
           <v-text-field v-model="searchQuery" density="compact" variant="outlined" hide-details theme="dark"
             class="cari-struktur" placeholder="Cari nama / No ID..." prepend-inner-icon="mdi-magnify"
@@ -71,7 +77,7 @@
             <TreeNode v-for="node in filteredRoots" :key="node.id" :node="node" :depth="0" :selected-id="selectedId"
               :filtered-ids="filteredIds" :role-filtered-ids="roleFilteredIds"
               :search-active="searchQuery.trim().length > 0" :collapse-signal="collapseSignal"
-              :expand-signal="expandSignal" :buka-saring="activeRoleFilter === APRESIASI" :compact="compact" @select="onSelect" />
+              :expand-signal="expandSignal" :buka-saring="!!kartuAktif?.apresiasi" :compact="compact" @select="onSelect" />
           </template>
           <div v-else class="state-center"><span>Tidak ada hasil</span></div>
         </div>
@@ -230,12 +236,25 @@ const ROLE_SINGKAT = { 'TOP MANAGEMENT': 'TM', 'GENERAL MANAGER': 'GM', 'DISTRIB
 const ROLE_COLORS = {
   'MVO': '#ef4444', 'REGIONAL': '#f97316', 'FOUNDER': '#a855f7',
   'OWNER': '#F6D365', 'TOP MANAGEMENT': '#E6B422',   'GENERAL MANAGER': '#22d3ee', 'SUPPLIER': '#3b82f6', 'DISTRIBUTOR': '#10b981', 'RESELLER': '#6b7280',
-  'APRESIASI': '#ec4899',
 };
-// Kartu tambahan "APRESIASI" = saringan penerima jabatan apresiasi (bukan jabatan struktur), hanya bila ada penerimanya
-const APRESIASI = 'APRESIASI';
-const kartuTotal = computed(() => (roleCounts.value[APRESIASI] || activeRoleFilter.value === APRESIASI ? [...ROLE_ORDER, APRESIASI] : ROLE_ORDER));
-const punyaApresiasi = (n) => !n.kursi_kosong && !!apresiasiState.milik[n.id];
+const KARTU_JABATAN = ROLE_ORDER.map((r) => ({
+  kunci: r, nama: r, singkat: ROLE_SINGKAT[r] || r, warna: ROLE_COLORS[r], latar: ROLE_COLORS[r], teksAktif: '#fff',
+}));
+// Kartu tambahan per jenis Jabatan Apresiasi, bernama jenisnya (bukan jabatan struktur); hanya jenis yang ada penerimanya
+const kunciApresiasi = (jenisId) => `apr-${jenisId}`;
+const kartuApresiasi = computed(() => Object.values(apresiasiState.jenis)
+  .map((j) => ({
+    kunci: kunciApresiasi(j.id), nama: j.nama, singkat: j.singkatan, ikon: j.ikon, apresiasi: true, urutan: j.urutan, id: j.id,
+    warna: `var(--baba-apr-${j.warna}-terang)`, latar: `var(--baba-apr-${j.warna})`, teksAktif: j.warna === 'emas' ? 'var(--baba-ink)' : '#fff',
+  }))
+  .filter((k) => roleCounts.value[k.kunci] || activeRoleFilter.value === k.kunci)
+  .sort((a, b) => a.urutan - b.urutan || a.id - b.id));
+// Muat di baris jabatan: 1 jenis di HP (grid 5 × 2), 2 jenis di desktop. Lebih dari itu → baris tipis sendiri.
+const apresiasiSebaris = computed(() => kartuApresiasi.value.length <= (compact.value ? 1 : 2));
+const kartuTotal = computed(() => (apresiasiSebaris.value ? [...KARTU_JABATAN, ...kartuApresiasi.value] : KARTU_JABATAN));
+const kartuBaris = computed(() => (apresiasiSebaris.value ? [] : kartuApresiasi.value));
+const kartuAktif = computed(() => [...KARTU_JABATAN, ...kartuApresiasi.value].find((k) => k.kunci === activeRoleFilter.value));
+const apresiasiAkun = (n) => (n.kursi_kosong ? [] : lencanaMilik(n.id));
 
 const rawData = ref([]);
 const treeRoots = ref([]);
@@ -257,15 +276,15 @@ const roleCounts = computed(() => {
   const counts = {};
   // Kursi kosong (Mutasi) bukan akun: tidak dihitung
   rawData.value.forEach(n => { if (n.kursi_kosong) return; const j = n.jabatan?.toUpperCase(); counts[j] = (counts[j] ?? 0) + 1; });
-  counts[APRESIASI] = rawData.value.filter(punyaApresiasi).length;
+  rawData.value.forEach(n => new Set(apresiasiAkun(n).map(a => kunciApresiasi(a.id))).forEach(k => { counts[k] = (counts[k] ?? 0) + 1; }));
   return counts;
 });
 
 const roleFilteredIds = computed(() => {
   if (!activeRoleFilter.value) return null;
   const ids = new Set();
-  if (activeRoleFilter.value === APRESIASI) {
-    rawData.value.forEach(n => { if (punyaApresiasi(n)) ids.add(n.id); });
+  if (activeRoleFilter.value.startsWith('apr-')) {
+    rawData.value.forEach(n => { if (apresiasiAkun(n).some(a => kunciApresiasi(a.id) === activeRoleFilter.value)) ids.add(n.id); });
     return ids;
   }
   rawData.value.forEach(n => { if (!n.kursi_kosong && n.jabatan?.toUpperCase() === activeRoleFilter.value) ids.add(n.id); });
@@ -613,7 +632,56 @@ a.hdr-btn {
   scrollbar-width: none;
 }
 
-/* Dengan kartu Apresiasi (10 kartu): dirapatkan supaya semua terlihat di laptop */
+/* Baris tipis jenis apresiasi (bila lebih dari yang muat di baris jabatan) */
+.stat-row--adabaris {
+  padding-bottom: 8px;
+}
+
+.apr-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 98px; /* 2 baris + sepotong baris ke-3, supaya kelihatan bisa digulir */
+  margin-bottom: 12px;
+  padding: 0 24px;
+  overflow-y: auto;
+  flex-shrink: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--baba-gold-dark) transparent;
+}
+
+.apr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.apr-nama {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Nama jenis bisa panjang: maksimal 2 baris */
+.stat-card--apresiasi .stat-label {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* Dengan kartu Apresiasi (10–11 kartu): dirapatkan supaya semua terlihat di laptop */
 .stat-row--rapat {
   gap: 8px;
 }
@@ -1069,6 +1137,26 @@ a.hdr-btn {
 
   .stat-row--rapat {
     gap: 6px;
+  }
+
+  .stat-row--adabaris {
+    padding-bottom: 6px;
+  }
+
+  .apr-row {
+    gap: 6px;
+    max-height: 92px;
+    margin-bottom: 8px;
+    padding: 0 12px;
+  }
+
+  .apr-chip {
+    padding: 4px 10px;
+    font-size: 11px;
+  }
+
+  .stat-card--apresiasi .stat-label {
+    display: block;
   }
 
   .stat-card,

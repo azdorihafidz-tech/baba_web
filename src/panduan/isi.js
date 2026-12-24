@@ -391,7 +391,7 @@ export const PANDUAN = [
           "Ketik nama atau No ID di kolom Cari nama / No ID (mis. B78-04 untuk melihat jaringan Supplier B78-04).",
           "Cabang yang berisi hasil pencarian terbuka otomatis dan hasilnya disorot.",
           "Kartu di atas menampilkan total akun per jabatan (Owner, TM, MVO, Regional, Founder, GM, Supplier, Distributor, Reseller). Klik kartu untuk menyorot jabatan tersebut; klik lagi untuk membatalkan.",
-          "Kartu Apresiasi (tampil bila ada penerimanya) menyorot semua member yang memegang jabatan apresiasi.",
+          "Setiap jabatan apresiasi yang ada penerimanya punya kartu sendiri dengan namanya (di HP memakai singkatannya). Klik kartunya: pohon terbuka sampai ke setiap penerima; klik lagi untuk membatalkan.",
         ],
       },
     ],
@@ -744,9 +744,17 @@ export const PANDUAN = [
         ],
       },
       {
+        judul: "Melihat bagan penerima",
+        isi: [
+          "Buka tab Bagan. Puncaknya nama apresiasi, cabangnya semua member yang menerimanya, urut dari jabatan tertinggi.",
+          "Ketuk nama apresiasi untuk menutup atau membuka cabangnya. Ketuk kartu member untuk melihat alasan, masa berlaku, dan tombol Cabut.",
+          "Garis di bagan hanya berarti “menerima apresiasi ini”, bukan hubungan upline dan downline. Posisi mereka di jaringan dilihat di Struktur Akun.",
+        ],
+      },
+      {
         judul: "Mencari penerima",
         isi: [
-          "Tab Penerima menampilkan apresiasi yang sedang Berlaku. Pilih Belum mulai, Berakhir, atau Semua untuk melihat yang lain; saring juga dengan Cabang dan jenis apresiasi. Di HP saringan ada di tombol Saring.",
+          "Tab Penerima menampilkan apresiasi yang sedang Berlaku. Pilih Belum mulai, Berakhir, atau Semua untuk melihat yang lain; saring juga dengan Cabang dan jenis apresiasi. Di HP saringan ada di tombol Saring. Saringan yang sama berlaku di tab Bagan.",
         ],
       },
     ],
