@@ -59,7 +59,7 @@
 
             <template v-else>
               <div class="member-info">
-                <div><span class="lbl">Nama</span><b>{{ member.nama }}</b></div>
+                <div><span class="lbl">Nama</span><b>{{ member.nama }}</b> <LencanaApresiasi :user-id="member.id" :maks="3" /></div>
                 <div><span class="lbl">Jabatan</span><b>{{ member.jabatan }}</b></div>
                 <div><span class="lbl">No ID</span><b>{{ member.no_id || '-' }}</b></div>
                 <div><span class="lbl">Upline</span><b>{{ member.atasan_nama ? `${member.atasan_nama} (${member.atasan_no_id || '-'})` : teksOwner() }}</b></div>
@@ -281,6 +281,7 @@
           <v-card-text>
             <v-alert v-for="(e, i) in pratinjau.errors" :key="i" type="warning" variant="tonal" density="compact"
               class="mb-2">{{ e }}</v-alert>
+            <KeteranganApresiasi v-if="!pratinjau.errors.length" :baris="pratinjau.baris" />
             <!-- Kursi kosong yang masih punya downline: diisi pengganti, dibiarkan kosong, atau dipindahkan timnya sebelum simpan.
                  Rantai pengganti: satu downline kursi itu naik mengisinya; kursi yang ia tinggal muncul berikutnya. -->
             <div v-for="k in kursiKosong" :key="k.id" class="kursi-kosong mb-2" :class="{ 'kk-dibiarkan': k.dibiarkan }">
@@ -335,7 +336,7 @@
             <v-data-table :headers="headersPratinjau" :items="barisTampil" :items-per-page="10" density="comfortable"
               :mobile="$vuetify.display.smAndDown" class="tabel-pratinjau">
               <template #item.nama="{ item }">
-                <span :style="{ paddingLeft: Math.min(item.depth, 4) * 10 + 'px' }">{{ item.nama }}</span>
+                <span :style="{ paddingLeft: Math.min(item.depth, 4) * 10 + 'px' }">{{ item.nama }} <LencanaApresiasi v-if="!item.kosong" :user-id="item.id" /></span>
               </template>
               <template #item.peran="{ item }">
                 <span class="peran" :class="`peran-${item.peran}`">{{ labelPeran[item.peran] }}</span>
@@ -590,6 +591,8 @@ import Breadcrumb from "@/components/ui/Breadcrumb.vue";
 import DaftarPilihMember from "@/components/mutasi/DaftarPilihMember.vue";
 import KursiTujuan from "@/components/mutasi/KursiTujuan.vue";
 import MutasiBagan from "@/components/mutasi/MutasiBagan.vue";
+import KeteranganApresiasi from "@/components/mutasi/KeteranganApresiasi.vue";
+import LencanaApresiasi from "@/components/ui/LencanaApresiasi.vue";
 import { labelNomor, nomorMenurutRencana } from "@/utils/rencanaMutasi";
 import { muatOwner, teksOwner } from "@/utils/owner";
 import { muatHak, punyaHak } from "@/utils/hakAkses";

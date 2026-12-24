@@ -14,7 +14,7 @@
             <span class="dpm-noid">{{ m.no_id || 'tanpa No ID' }}</span>
             <span v-if="m.cabang" class="dpm-cab">{{ m.cabang }}</span>
           </div>
-          <div class="dpm-nama">{{ m.nama }}</div>
+          <div class="dpm-nama">{{ m.nama }} <LencanaApresiasi :user-id="m.id" /></div>
           <div class="dpm-info">
             Upline: {{ m.atasan_nama ? `${m.atasan_nama} (${m.atasan_no_id || '-'})` : 'Owner' }}
             · {{ m.jumlah_anggota || 0 }} downline langsung
@@ -36,6 +36,7 @@
 
 <script setup>
 import { onMounted, ref, watch } from "vue";
+import LencanaApresiasi from "@/components/ui/LencanaApresiasi.vue";
 
 const props = defineProps({
   api: { type: Function, required: true }, // instance axios dengan token

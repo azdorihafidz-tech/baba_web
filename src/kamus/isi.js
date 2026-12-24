@@ -116,7 +116,7 @@ export const KAMUS = [
       { t: "Saran RO", j: "Hanya menampilkan saran naik/turun dari RO; tidak memindah otomatis." },
     ],
     wajib: ["Periksa pratinjau sebelum Simpan."],
-    jangan: ["RO dan dokumen milik orangnya, tidak ikut pindah ke pengganti kursi."],
+    jangan: ["RO, dokumen, dan jabatan apresiasi milik orangnya, tidak ikut pindah ke pengganti kursi."],
     mirip: [
       { t: "Excel Struktur", j: "Perubahan banyak akun lewat file Excel; hasil sama dengan Mutasi." },
       { t: "Hak Akses", j: "Memberi hak Mutasi ke akun tertentu." },

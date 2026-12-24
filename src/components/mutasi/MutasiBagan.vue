@@ -67,6 +67,7 @@
                 @dragstart="mulai($event, 'orang', r.n.id)" @dragend="selesai" @click.stop="ketukOrang(r.n)">
                 <span class="nm">{{ noMember(r.n.id) }}</span> {{ r.n.nama }}
               </span>
+              <LencanaApresiasi v-if="!r.n.kosong && lencanaMilik(r.n.id).length" :user-id="r.n.id" />
               <span v-if="r.n.berubah && r.n.no_id_lama !== r.n.no_id && !r.n.kosong" class="ubah-noid">{{ r.n.no_id_lama || '-' }} → {{ r.n.no_id }}</span>
               <span v-if="r.calon" class="label-calon">calon naik</span>
               <v-spacer />
@@ -120,6 +121,7 @@
             Kursi kosong tanpa downline (nomornya bebas dipakai lagi): {{ kursiBebas.map((k) => `${k.jabatan} ${k.no_id}`).join(', ') }}.
           </div>
           <div v-if="bangku.length" class="peringatan">{{ bangku.length }} orang di bangku tunggu: tempatkan dulu ke kursi.</div>
+          <KeteranganApresiasi class="mt-2" :baris="hasil?.baris || []" />
           <div v-if="ringkas" class="meta mt-2 ringkas">{{ ringkas }}</div>
           <div class="tombol">
             <v-btn size="small" variant="outlined" prepend-icon="mdi-undo" :disabled="!langkah.length || memuat" @click="batal">Batal</v-btn>
@@ -187,6 +189,7 @@
         <v-card-title class="text-h6">Simpan Mutasi Bagan?</v-card-title>
         <v-card-text>
           <p class="mb-2">{{ ringkas }}. Akun yang berubah dan upline-nya mendapat notifikasi; tercatat di Riwayat dengan Jenis Mutasi Bagan.</p>
+          <KeteranganApresiasi :baris="hasil?.baris || []" />
           <table class="tabel">
             <thead><tr><th>Nama</th><th>Jabatan</th><th>No ID</th><th>Upline</th></tr></thead>
             <tbody>
@@ -229,6 +232,9 @@ import { API_URL } from "@/config";
 import { noMember } from "@/utils/noMember";
 import { owner, muatOwner } from "@/utils/owner";
 import DaftarPilihMember from "@/components/mutasi/DaftarPilihMember.vue";
+import KeteranganApresiasi from "@/components/mutasi/KeteranganApresiasi.vue";
+import LencanaApresiasi from "@/components/ui/LencanaApresiasi.vue";
+import { lencanaMilik, muatApresiasi } from "@/utils/apresiasi";
 
 const props = defineProps({ ketuk: { type: Boolean, default: false } }); // HP: ketuk orang → ketuk tujuan
 const emit = defineEmits(["tersimpan"]);
@@ -267,6 +273,7 @@ const catatan = ref("");
 
 onMounted(async () => {
   if (isSuperadmin) muatOwner();
+  muatApresiasi();
   try {
     const { data } = await api.get("/mutasi/jabatan");
     jabatan.value = data.data;

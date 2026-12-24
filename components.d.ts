@@ -27,6 +27,7 @@ declare module 'vue' {
     KamusIsi: typeof import('./src/components/kamus/KamusIsi.vue')['default']
     KasirMember: typeof import('./src/components/toko/KasirMember.vue')['default']
     KepalaKartuAkun: typeof import('./src/components/ui/KepalaKartuAkun.vue')['default']
+    KeteranganApresiasi: typeof import('./src/components/mutasi/KeteranganApresiasi.vue')['default']
     KodeNoIdFields: typeof import('./src/components/ui/KodeNoIdFields.vue')['default']
     KursiTujuan: typeof import('./src/components/mutasi/KursiTujuan.vue')['default']
     LaporanToko: typeof import('./src/components/toko/LaporanToko.vue')['default']

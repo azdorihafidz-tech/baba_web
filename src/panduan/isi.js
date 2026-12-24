@@ -664,6 +664,7 @@ export const PANDUAN = [
       "Saran RO hanya saran — sistem tidak mengubah jabatan secara otomatis.",
       "Seluruh langkah rencana tersimpan dalam satu proses: berhasil semua atau tidak sama sekali. Setiap langkah tercatat terpisah di Riwayat.",
       "Mutasi satu gerbong tercatat di Riwayat dengan Jenis Satu gerbong.",
+      "Lencana berwarna di samping nama adalah jabatan apresiasi. Apresiasi ikut orangnya, bukan kursinya: pengganti kursi tidak mewarisinya. Bila jabatan barunya di luar batas apresiasi itu, Pratinjau menampilkan peringatan; mutasi tetap bisa disimpan dan apresiasinya tidak dicabut otomatis.",
       "Setelah Simpan, setiap akun yang posisinya berubah menerima notifikasi di lonceng 🔔 (No ID / jabatan lama → baru dan upline langsungnya), dan upline yang mendapat downline langsung baru juga diberi tahu.",
       "Akun yang diberi hak Mutasi (menu Hak Akses) hanya bisa memutasi akun di bawah pemilik gerbongnya, dengan jabatan paling tinggi 1 jenjang di bawah pemilik gerbong (gerbong Regional → paling tinggi Founder, gerbong Founder → GM, gerbong GM → Supplier). Pemilik gerbong sendiri dan akun di gerbong lain tidak bisa dipilih. Daftar member, upline, No ID, Riwayat, dan Saran RO otomatis hanya berisi gerbongnya.",
     ],
