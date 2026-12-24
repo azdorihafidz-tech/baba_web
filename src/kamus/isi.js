@@ -52,6 +52,7 @@ export const KAMUS = [
     alur: ["Cari nama / No ID → buka cabang pohon → klik nama untuk detail (No ID, upline, downline langsung, total jaringan)."],
     tombol: [
       { t: "Klik kartu jabatan", j: "Menyorot jabatan itu di pohon. Tidak mengubah data." },
+      { t: "Klik kartu Apresiasi", j: "Menyorot penerima jabatan apresiasi. Kartu ini hanya ada bila ada penerimanya." },
       { t: "Ubah nama Owner", j: "Nama Owner berubah di seluruh aplikasi (tercatat di riwayat akun).", peran: "superadmin" },
     ],
     wajib: [],
@@ -151,7 +152,7 @@ export const KAMUS = [
   },
   {
     id: "profil", route: "/admin/profil", menu: "Profil Saya", kelompok: "Akun & Struktur", icon: "mdi-account-circle", peran: "semua",
-    ringkas: "Data akun sendiri, No ID, No. Member, ganti foto profil dan password.",
+    ringkas: "Data akun sendiri, No ID, No. Member, jabatan apresiasi, ganti foto profil dan password.",
     fungsi: "Dibuka dari foto profil di kanan atas → Profil Saya.",
     syarat: [],
     alur: [],

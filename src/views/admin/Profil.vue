@@ -247,6 +247,24 @@
                                                 </v-card>
                                             </v-col>
 
+                                            <!-- Jabatan apresiasi milik sendiri (gelar penghargaan dari superadmin) -->
+                                            <v-col v-if="apresiasi.length" cols="12">
+                                                <v-card class="position-card" elevation="2">
+                                                    <div class="pa-4">
+                                                        <div class="text-caption text-grey mb-1">Jabatan Apresiasi</div>
+                                                        <div v-for="a in apresiasi" :key="a.id" class="apresiasi-saya">
+                                                            <div class="d-flex align-center flex-wrap ga-2">
+                                                                <LencanaApresiasi :daftar="[a]" />
+                                                                <span class="font-weight-medium text-white">{{ a.nama }}</span>
+                                                                <span v-if="a.status !== 'berlaku'" class="text-caption text-grey">({{ a.status === 'akan' ? 'belum mulai' : 'sudah berakhir' }})</span>
+                                                            </div>
+                                                            <div class="text-caption text-grey-lighten-1">{{ masaBerlaku(a) }}</div>
+                                                            <div class="text-body-2 text-grey-lighten-1">{{ a.alasan }}</div>
+                                                        </div>
+                                                    </div>
+                                                </v-card>
+                                            </v-col>
+
                                         </v-row>
                                     </div>
                                 </v-col>
@@ -317,9 +335,12 @@ import axios from 'axios';
 import Cookies from 'js-cookie';
 import { hentikanChat } from '@/utils/chatKoneksi';
 import { noMember } from '@/utils/noMember';
+import { masaBerlaku } from '@/utils/apresiasi';
+import LencanaApresiasi from '@/components/ui/LencanaApresiasi.vue';
 
 export default {
     name: 'ProfilPage',
+    components: { LencanaApresiasi },
 
     data() {
         return {
@@ -334,6 +355,7 @@ export default {
                 password_confirmation: ''
             },
             mvoTypes: [], // tambahkan ini
+            apresiasi: [], // jabatan apresiasi milik sendiri
 
 
             isLoading: true,
@@ -390,6 +412,17 @@ export default {
 
     methods: {
         noMember,
+        masaBerlaku,
+        async fetchApresiasi() {
+            try {
+                const { data } = await axios.get(`${API_URL}/api/apresiasi/saya`, {
+                    headers: { Authorization: `Bearer ${Cookies.get('token')}` }
+                });
+                this.apresiasi = data.data || [];
+            } catch (error) {
+                this.apresiasi = []; // pelengkap: profil tetap tampil tanpa bagian ini
+            }
+        },
         async fetchMvoTypes() {
             try {
                 const token = Cookies.get('token');
@@ -639,11 +672,22 @@ export default {
     mounted() {
         this.loadUserData();
         this.fetchMvoTypes(); // tambahkan ini
+        this.fetchApresiasi();
 
     }
 };
 </script>
 <style scoped>
+.apresiasi-saya + .apresiasi-saya {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.apresiasi-saya {
+    overflow-wrap: anywhere;
+}
+
 .position-card {
     background: linear-gradient(135deg, #1e1e1e 0%, #2d2d2d 100%);
     border-left: 4px solid #ffc107;

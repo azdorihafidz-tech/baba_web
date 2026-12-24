@@ -21,8 +21,8 @@
     </div>
 
     <!-- ── ROLE STAT CARDS ─────────────────────────────────────────────────── -->
-    <div class="stat-row">
-      <div v-for="role in ROLE_ORDER" :key="role" class="stat-card" :style="{
+    <div class="stat-row" :class="{ 'stat-row--rapat': kartuTotal.length > 9 }">
+      <div v-for="role in kartuTotal" :key="role" class="stat-card" :style="{
         borderTopColor: ROLE_COLORS[role],
         background: activeRoleFilter === role ? ROLE_COLORS[role] : '#18181b',
       }" @click="onRoleCardClick(role)">
@@ -71,7 +71,7 @@
             <TreeNode v-for="node in filteredRoots" :key="node.id" :node="node" :depth="0" :selected-id="selectedId"
               :filtered-ids="filteredIds" :role-filtered-ids="roleFilteredIds"
               :search-active="searchQuery.trim().length > 0" :collapse-signal="collapseSignal"
-              :expand-signal="expandSignal" :compact="compact" @select="onSelect" />
+              :expand-signal="expandSignal" :buka-saring="activeRoleFilter === APRESIASI" :compact="compact" @select="onSelect" />
           </template>
           <div v-else class="state-center"><span>Tidak ada hasil</span></div>
         </div>
@@ -116,6 +116,16 @@
             <span v-if="!selected.kursi_kosong && noMember(selected.id)" class="noid-chip" title="No. Member: nomor tetap akun">{{ noMember(selected.id) }}</span>
             <template v-if="!selected.kursi_kosong"><span class="dot">·</span>
             <span class="meta-small">{{ formatDate(selected.tanggal_bergabung) }}</span></template>
+          </div>
+
+          <!-- Jabatan apresiasi (gelar penghargaan, melekat pada orangnya) -->
+          <div v-if="lencanaMilik(selected.id).length" class="detail-apresiasi">
+            <div class="dcell-lbl">JABATAN APRESIASI</div>
+            <div v-for="a in lencanaMilik(selected.id)" :key="a.id" class="apresiasi-baris">
+              <LencanaApresiasi :daftar="[a]" />
+              <span class="apresiasi-nama">{{ a.nama }}</span>
+              <span class="meta-small">{{ masaBerlaku(a) }}</span>
+            </div>
           </div>
 
           <div class="detail-stats">
@@ -201,6 +211,8 @@ import { useDisplay } from 'vuetify';
 import { idDariNoMember, noMember } from '@/utils/noMember';
 import { owner } from '@/utils/owner';
 import { muatHak, punyaHak } from '@/utils/hakAkses';
+import { apresiasiState, lencanaMilik, masaBerlaku, muatApresiasi } from '@/utils/apresiasi';
+import LencanaApresiasi from '@/components/ui/LencanaApresiasi.vue';
 
 // HP/tablet (< 960px): baris pohon dua tingkat (nama, lalu jabatan · No ID) dan indentasi lebih kecil
 const { smAndDown } = useDisplay();
@@ -218,7 +230,12 @@ const ROLE_SINGKAT = { 'TOP MANAGEMENT': 'TM', 'GENERAL MANAGER': 'GM', 'DISTRIB
 const ROLE_COLORS = {
   'MVO': '#ef4444', 'REGIONAL': '#f97316', 'FOUNDER': '#a855f7',
   'OWNER': '#F6D365', 'TOP MANAGEMENT': '#E6B422',   'GENERAL MANAGER': '#22d3ee', 'SUPPLIER': '#3b82f6', 'DISTRIBUTOR': '#10b981', 'RESELLER': '#6b7280',
+  'APRESIASI': '#ec4899',
 };
+// Kartu tambahan "APRESIASI" = saringan penerima jabatan apresiasi (bukan jabatan struktur), hanya bila ada penerimanya
+const APRESIASI = 'APRESIASI';
+const kartuTotal = computed(() => (roleCounts.value[APRESIASI] || activeRoleFilter.value === APRESIASI ? [...ROLE_ORDER, APRESIASI] : ROLE_ORDER));
+const punyaApresiasi = (n) => !n.kursi_kosong && !!apresiasiState.milik[n.id];
 
 const rawData = ref([]);
 const treeRoots = ref([]);
@@ -240,12 +257,17 @@ const roleCounts = computed(() => {
   const counts = {};
   // Kursi kosong (Mutasi) bukan akun: tidak dihitung
   rawData.value.forEach(n => { if (n.kursi_kosong) return; const j = n.jabatan?.toUpperCase(); counts[j] = (counts[j] ?? 0) + 1; });
+  counts[APRESIASI] = rawData.value.filter(punyaApresiasi).length;
   return counts;
 });
 
 const roleFilteredIds = computed(() => {
   if (!activeRoleFilter.value) return null;
   const ids = new Set();
+  if (activeRoleFilter.value === APRESIASI) {
+    rawData.value.forEach(n => { if (punyaApresiasi(n)) ids.add(n.id); });
+    return ids;
+  }
   rawData.value.forEach(n => { if (!n.kursi_kosong && n.jabatan?.toUpperCase() === activeRoleFilter.value) ids.add(n.id); });
   return ids;
 });
@@ -381,6 +403,7 @@ const TreeNode = defineComponent({
     node: Object, depth: Number, selectedId: [String, Number],
     filteredIds: Object, roleFilteredIds: Object, searchActive: Boolean,
     collapseSignal: Number, expandSignal: Number, compact: Boolean,
+    bukaSaring: Boolean, // saringan Apresiasi: jalur ke setiap penerima dibuka sampai terlihat
   },
   emits: ['select'],
   setup(props, { emit }) {
@@ -408,7 +431,8 @@ const TreeNode = defineComponent({
       const node = props.node;
       const hasChildren = node.children?.length > 0;
       // Saat mencari, cabang yang berisi hasil pencarian otomatis terbuka
-      const terbuka = open.value || (props.searchActive && hasChildren && node.children.some(ch => hasDescLocal(ch, props.filteredIds)));
+      const idTerbuka = props.searchActive ? props.filteredIds : (props.bukaSaring ? props.roleFilteredIds : null);
+      const terbuka = open.value || (!!idTerbuka && hasChildren && node.children.some(ch => hasDescLocal(ch, idTerbuka)));
       const isSelected = String(props.selectedId) === String(node.id);
       const isMatch = props.searchActive && props.filteredIds.has(node.id);
       const isRoleMatch = props.roleFilteredIds ? props.roleFilteredIds.has(node.id) : false;
@@ -459,11 +483,14 @@ const TreeNode = defineComponent({
       };
 
       const jabatan = getDisplayRole(node.label_jabatan || node.jabatan);
+      const berlencana = !node.kursi_kosong && lencanaMilik(node.id).length > 0;
       // Dua tingkat (HP & desktop): jabatan + No ID di atas, nama di bawah
       const isi = [h('div', { style: { flex: '1', minWidth: '0' } }, [
-        h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', minWidth: '0' } }, [
+        // Dengan lencana: turun baris bila tidak muat, supaya tulisan jabatan tidak terpotong di HP
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: berlencana ? '3px 8px' : '8px', minWidth: '0', flexWrap: berlencana ? 'wrap' : 'nowrap' } }, [
           h('span', { style: badgeSty }, jabatan),
           node.no_id ? h('span', { style: noIdSty }, node.no_id) : null,
+          berlencana ? h(LencanaApresiasi, { userId: node.id, maks: c ? 1 : 2 }) : null,
         ]),
         node.kursi_kosong
           ? h('div', { style: { ...nameSty, display: 'block', fontSize: '13.5px', marginTop: '3px', color: '#a1a1aa', fontStyle: 'italic' } }, 'Kursi kosong — menunggu pengganti')
@@ -494,7 +521,7 @@ const TreeNode = defineComponent({
               selectedId: props.selectedId, filteredIds: props.filteredIds,
               roleFilteredIds: props.roleFilteredIds, searchActive: props.searchActive,
               collapseSignal: props.collapseSignal, expandSignal: props.expandSignal,
-              compact: props.compact,
+              compact: props.compact, bukaSaring: props.bukaSaring,
               onSelect: n => emit('select', n),
             })
           ))
@@ -504,7 +531,7 @@ const TreeNode = defineComponent({
   },
 });
 
-onMounted(fetchData);
+onMounted(() => { fetchData(); muatApresiasi(); });
 </script>
 
 <style scoped>
@@ -576,6 +603,20 @@ a.hdr-btn {
   flex-shrink: 0;
   overflow-x: auto;
   scrollbar-width: none;
+}
+
+/* Dengan kartu Apresiasi (10 kartu): dirapatkan supaya semua terlihat di laptop */
+.stat-row--rapat {
+  gap: 8px;
+}
+
+.stat-row--rapat .stat-card {
+  min-width: 80px;
+  padding: 14px 8px;
+}
+
+.stat-row--rapat .stat-label {
+  letter-spacing: 0.2px;
 }
 
 .stat-row::-webkit-scrollbar {
@@ -763,6 +804,25 @@ a.hdr-btn {
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+.detail-apresiasi {
+  padding: 0 18px 16px;
+}
+
+.apresiasi-baris {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 6px;
+}
+
+.apresiasi-nama {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f3f4f6;
+  overflow-wrap: anywhere;
 }
 
 .meta-badge {
@@ -999,7 +1059,12 @@ a.hdr-btn {
     overflow: visible;
   }
 
-  .stat-card {
+  .stat-row--rapat {
+    gap: 6px;
+  }
+
+  .stat-card,
+  .stat-row--rapat .stat-card {
     min-width: 0;
     padding: 6px 5px;
     border-radius: 8px;
@@ -1010,7 +1075,8 @@ a.hdr-btn {
     transform: none;
   }
 
-  .stat-label {
+  .stat-label,
+  .stat-row--rapat .stat-label {
     font-size: 9px;
     letter-spacing: 0;
     margin-bottom: 2px;

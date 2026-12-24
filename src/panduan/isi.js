@@ -381,6 +381,7 @@ export const PANDUAN = [
           "Ketik nama atau No ID di kolom Cari nama / No ID (mis. B78-04 untuk melihat jaringan Supplier B78-04).",
           "Cabang yang berisi hasil pencarian terbuka otomatis dan hasilnya disorot.",
           "Kartu di atas menampilkan total akun per jabatan (Owner, TM, MVO, Regional, Founder, GM, Supplier, Distributor, Reseller). Klik kartu untuk menyorot jabatan tersebut; klik lagi untuk membatalkan.",
+          "Kartu Apresiasi (tampil bila ada penerimanya) menyorot semua member yang memegang jabatan apresiasi.",
         ],
       },
     ],
@@ -388,6 +389,7 @@ export const PANDUAN = [
       "Baris bertulisan “Kursi kosong — menunggu pengganti” adalah kursi yang dibiarkan kosong lewat Mutasi Jabatan. Downline-nya tetap di bawah kursi itu dengan No ID yang sama. Kursi kosong tidak dihitung di kartu jumlah maupun Total akun.",
       { teks: "Tombol Excel di kanan atas membuka menu Excel Struktur untuk mengunduh pohon ini sebagai file Excel.", peran: "superadmin" },
       { teks: "Nama Owner diubah di sini: klik baris OWNER di puncak pohon, lalu tekan Ubah nama Owner di panel detail. Akun Owner tidak tampil di Verifikasi ID.", peran: "superadmin" },
+      "Lencana berwarna di samping No ID adalah jabatan apresiasi, yaitu gelar penghargaan milik orang itu (bukan jabatan struktur). Klik namanya untuk melihat nama lengkap dan masa berlakunya. Tanda +1 berarti masih ada apresiasi lain.",
       "Label seperti MVO HO berarti MVO tersebut berada di bawah Top Management Head Office.",
       "Urutan di pohon: jabatan tertinggi dulu, lalu No ID dari angka terkecil (TM01, TM02, TM03, lalu M01, M02, …).",
       "No ID Supplier ke bawah mengikuti No ID upline-nya, jadi dari No ID saja sudah terlihat jalurnya: B78-04-01-04 = Reseller di bawah Distributor B78-04-01.",
@@ -1161,7 +1163,7 @@ export const PANDUAN = [
     icon: "mdi-account-circle",
     peran: "semua",
     ringkas: "Melihat data diri, mengganti foto profil, dan mengganti password.",
-    kegunaan: "Dibuka dari foto profil di kanan atas → Profil Saya. Menampilkan data akun Anda, status akun, No ID, dan No. Member.",
+    kegunaan: "Dibuka dari foto profil di kanan atas → Profil Saya. Menampilkan data akun Anda, status akun, No ID, No. Member, dan jabatan apresiasi yang Anda terima.",
     langkah: [
       {
         judul: "Mengganti foto profil",
@@ -1178,6 +1180,7 @@ export const PANDUAN = [
     ],
     tips: [
       "No ID, jabatan, dan cabang tidak bisa diubah sendiri. Hubungi superadmin bila ada data yang salah.",
+      "Kotak Jabatan Apresiasi hanya tampil bila Anda pernah menerimanya, berisi masa berlaku dan alasan pemberiannya. Lencananya terlihat oleh semua member, tetapi alasannya hanya oleh Anda dan superadmin.",
       "No. Member (mis. BP-00284) adalah nomor tetap akun Anda: tidak berubah walau No ID atau jabatan Anda berubah lewat Mutasi. Sebutkan nomor ini bila menghubungi admin.",
     ],
     tanya: [],
