@@ -531,12 +531,20 @@ const TreeNode = defineComponent({
   },
 });
 
-onMounted(() => { fetchData(); muatApresiasi(); });
+// Font dimuat terpisah, bukan @import di <style>: bila Google Fonts tidak terjangkau, @import membuat halaman gagal dibuka.
+function muatFont() {
+  if (document.getElementById('font-struktur')) return;
+  const link = Object.assign(document.createElement('link'), {
+    id: 'font-struktur', rel: 'stylesheet',
+    href: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;500;600;700&display=swap',
+  });
+  document.head.appendChild(link);
+}
+
+onMounted(() => { muatFont(); fetchData(); muatApresiasi(); });
 </script>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;500;600;700&display=swap');
-
 /* .v-icon dikecualikan supaya font ikon (mdi) tidak tertimpa */
 *:not(.v-icon),
 *:not(.v-icon)::before,
