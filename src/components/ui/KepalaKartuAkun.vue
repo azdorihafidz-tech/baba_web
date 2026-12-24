@@ -10,6 +10,7 @@
         <span v-if="cabang" class="kka-cab">{{ cabang }}</span>
       </div>
       <div class="kka-nama">{{ nama }}<span v-if="noMember" class="kka-member">{{ noMember }}</span></div>
+      <LencanaApresiasi v-if="userId" class="kka-lencana" :user-id="userId" />
       <div v-if="info" class="kka-info">{{ info }}</div>
       <slot name="tambahan" />
     </div>
@@ -18,6 +19,8 @@
 </template>
 
 <script setup>
+import LencanaApresiasi from "@/components/ui/LencanaApresiasi.vue";
+
 defineProps({
   nomor: [Number, String],
   jabatan: String,
@@ -25,6 +28,7 @@ defineProps({
   cabang: String,
   nama: String,
   noMember: String, // No. Member permanen (utils/noMember.js), tampil kecil di samping nama
+  userId: [Number, String], // id akun (tbl_user): menampilkan lencana Jabatan Apresiasi bila ada
   info: String,
   terbuka: Boolean,
 });
@@ -104,6 +108,10 @@ defineProps({
   font-size: 0.7rem;
   font-weight: 600;
   color: var(--baba-muted);
+}
+
+.kka-lencana {
+  margin: 2px 0;
 }
 
 .kka-info {

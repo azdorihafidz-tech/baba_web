@@ -59,6 +59,8 @@
             </v-chip>
           </template>
 
+          <template v-slot:item.nama="{ item }">{{ item.nama }} <LencanaApresiasi :user-id="item.id" /></template>
+
           <template v-slot:item.no_member="{ item }"><span class="no-member">{{ noMember(item.id) }}</span></template>
 
           <template v-slot:item.cabang="{ item }">
@@ -116,6 +118,16 @@
                 </v-btn>
               </template>
             </v-tooltip>
+
+            <!-- Pintasan ke menu Jabatan Apresiasi; hanya akun aktif yang bisa menerima -->
+            <v-tooltip v-if="isSuperadmin && Number(item.aktivasi) === 1" text="Beri Apresiasi" color="#125C13" location="top start">
+              <template v-slot:activator="{ props }">
+                <v-btn size="small" color="#141414" class="mb-2" v-bind="props" icon aria-label="Beri Apresiasi"
+                  :to="{ path: '/admin/jabatan-apresiasi', query: { beri: item.id } }">
+                  <v-icon color="#E6B422">mdi-medal</v-icon>
+                </v-btn>
+              </template>
+            </v-tooltip>
           </template>
         </v-data-table-server>
       </template>
@@ -147,7 +159,7 @@
         <v-card-text class="pa-0">
           <KepalaKartuAkun :nomor="((pagination.page - 1) * pagination.itemsPerPage) + index + 1"
             :jabatan="getJabatanNameById(item.mvo_type_id) || item.mvo_type_id" :no-id="item.no_id" :cabang="item.cabang"
-            :nama="item.nama" :no-member="noMember(item.id)" :info="[item.username, jalurRingkas(item)].filter(Boolean).join(' · ')"
+            :nama="item.nama" :no-member="noMember(item.id)" :user-id="item.id" :info="[item.username, jalurRingkas(item)].filter(Boolean).join(' · ')"
             :terbuka="expandedMobileCard === item.id">
             <template #tambahan>
               <span class="status-mini" :class="Number(item.aktivasi) === 1 ? 'status-aktif' : 'status-belum'">
@@ -213,6 +225,8 @@
                   prepend-icon="mdi-delete">Hapus</v-btn>
                 <v-btn size="small" color="success" @click.stop="aktivasiUser(item.id)" class="mb-2"
                   :disabled="isButtonLoading" :loading="aktivasiId === item.id" prepend-icon="mdi-account-check">Aktivasi</v-btn>
+                <v-btn v-if="isSuperadmin && Number(item.aktivasi) === 1" size="small" variant="outlined" color="#B8890F" class="ml-2 mb-2" @click.stop
+                  :to="{ path: '/admin/jabatan-apresiasi', query: { beri: item.id } }" prepend-icon="mdi-medal">Beri Apresiasi</v-btn>
               </div>
             </v-card-text>
           </div>

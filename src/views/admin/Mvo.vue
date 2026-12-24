@@ -87,6 +87,10 @@
               </v-chip>
             </template>
 
+            <template v-slot:item.nama="{ item }">
+              <div>{{ item.nama }}</div>
+              <LencanaApresiasi :user-id="item.nomor_id" />
+            </template>
             <template v-slot:item.no_member="{ item }"><span class="no-member">{{ noMember(item.nomor_id) }}</span></template>
             <template v-slot:item.mvo_type="{ item }">{{ getMvoTypeName(item.mvo_type_id) }}</template>
             <template v-slot:item.province="{ item }">{{ item.province_code || '-' }}</template>
@@ -134,7 +138,7 @@
           <v-card-text class="pa-0">
             <KepalaKartuAkun :nomor="((pagination.page - 1) * pagination.itemsPerPage) + index + 1"
               :jabatan="getMvoTypeName(item.mvo_type_id)" :no-id="item.no_id" :cabang="item.province_code"
-              :nama="item.nama" :no-member="noMember(item.nomor_id)" :info="[item.code, jalurRingkas(item)].filter(Boolean).join(' · ')"
+              :nama="item.nama" :no-member="noMember(item.nomor_id)" :user-id="item.nomor_id" :info="[item.code, jalurRingkas(item)].filter(Boolean).join(' · ')"
               :terbuka="expandedMobileCard === item.id" />
           </v-card-text>
 
@@ -324,6 +328,7 @@
               <v-data-table class="bg-grey-lighten-4 text-no-wrap custom-detail-table" :headers="detailHeaders"
                 :items="getCurrentDetailData()" :search="detailSearch" hide-default-footer items-per-page="-1">
 
+                <template v-slot:item.nama="{ item }">{{ item.nama }} <LencanaApresiasi :user-id="item.nomor_id" /></template>
                 <template v-slot:item.no_member="{ item }"><span class="no-member">{{ noMember(item.nomor_id) }}</span></template>
                 <template v-slot:item.mvo_type="{ item }">{{ getMvoTypeName(item.mvo_type_id) }}</template>
                 <template v-slot:item.province="{ item }">{{ item.province_code || '-' }}</template>
@@ -483,7 +488,7 @@
                         </v-avatar>
                       </v-col>
                       <v-col cols="8" class="pl-3">
-                        <div class="mobile-child-name font-weight-medium">{{ child.nama }}</div>
+                        <div class="mobile-child-name font-weight-medium">{{ child.nama }} <LencanaApresiasi :user-id="child.nomor_id" /></div>
                         <div class="mobile-child-code text-caption text-grey">{{ child.code }}</div>
                         <v-chip color="info" size="x-small" variant="flat" class="mt-1">
                           {{ getMvoTypeName(child.mvo_type_id) }}

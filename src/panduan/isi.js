@@ -157,6 +157,7 @@ export const PANDUAN = [
       "Dokumen hanya bisa dilihat untuk akun Anda sendiri dan downline Anda. Akun cabang yang sama tapi di luar jaringan Anda menampilkan keterangan \"Akun ini di luar jaringan Anda\", dan tombol Tambah Dokumen tidak aktif.",
       "Yang bisa menambah, mengubah, dan menghapus dokumen diatur superadmin di menu Hak Akses (awalnya: MVO, Regional, dan Founder). Selain superadmin hanya untuk akun di jaringannya sendiri. Akun tanpa hak ini tetap bisa melihat dokumen; tombol Tambah Dokumen tidak aktif dan ada keterangannya.",
       "Dokumen yang sudah disetujui final ikut dihitung di Star/RO, jadi hanya superadmin yang bisa mengubah atau menghapusnya (ada peringatan sebelum dihapus).",
+      "Lencana berwarna di dekat nama = jabatan apresiasi, yaitu gelar penghargaan milik orang itu. Lencana tidak memengaruhi RO atau hak dokumen.",
       "Print pada detail akun menghasilkan formulir registrasi dalam bentuk PDF.",
       "Range Point inilah yang dihitung sebagai RO di Dashboard dan Saran RO.",
       "Kolom Distributor, Supplier, General Manager, Founder, Regional, MVO, dan TM menampilkan No ID dan nama upline sesuai Struktur Akun saat ini (ikut berubah setelah Mutasi). Di HP, jalurnya tampil ringkas di bawah nama, mis. M01 › R03 › B02 › B78.",
@@ -208,6 +209,13 @@ export const PANDUAN = [
         ],
       },
       {
+        judul: "Memberi apresiasi dari sini",
+        isi: [
+          "Pada akun yang sudah aktif, tekan tombol medali Beri Apresiasi. Di HP, ketuk kartu akunnya dulu.",
+          "Menu Jabatan Apresiasi terbuka dengan member itu sudah terpilih. Pilih jenisnya, isi tanggal dan alasan, lalu simpan.",
+        ],
+      },
+      {
         judul: "Menjadikan akun superadmin sebagai member (mis. TM02)",
         isi: [
           "Akun superadmin tidak tampil di daftar Verifikasi ID dan tidak punya No ID, jadi tidak bisa ditempatkan di struktur.",
@@ -220,6 +228,7 @@ export const PANDUAN = [
     ],
     tips: [
       "Bila salah satu upline di rantai pilihan sedang kursi kosong (dibiarkan kosong lewat Mutasi Jabatan), daftar pilihannya memuat “Kursi kosong · No ID (lewati)”. Pilih itu lalu lanjut pilih downline kursi tersebut. Upline langsung tidak boleh kursi kosong.",
+      "Lencana berwarna di samping nama = jabatan apresiasi yang sedang berlaku.",
       "Setiap perubahan No ID tercatat di riwayat.",
       "Setelah tombol Aktivasi ditekan, tombol itu berputar dan terkunci sampai proses selesai, jadi akun tidak bisa teraktivasi dua kali.",
       "Kode akun (mis. FO-BDG-007) yang pernah dipakai tidak akan diberikan lagi ke akun lain, walau pemiliknya sudah berganti kode karena Mutasi atau pindah cabang.",
@@ -272,6 +281,7 @@ export const PANDUAN = [
       "Rentang dengan awalan yang sama tidak boleh bertumpuk (mis. Founder B01–B50 dan GM B51–B150).",
       "Rentang tidak bisa dipersempit bila ada No ID sah yang jadi di luar rentang baru — pindahkan akunnya dulu lewat Mutasi Jabatan.",
       "Kolom Kode No ID di tabel menampilkan ringkasan aturan tiap jabatan.",
+      "Kolom Apresiasi menampilkan jenis apresiasi aktif yang boleh diberikan ke jabatan itu. Batas jabatannya diatur di menu Jabatan Apresiasi, tab Jenis Apresiasi.",
     ],
     tanya: [
       { t: "Aktivasi gagal karena rentang penuh?", j: "Perlebar rentang jabatan tersebut di sini, lalu ulangi Aktivasi." },
@@ -425,6 +435,7 @@ export const PANDUAN = [
           "Cari orang: Ctrl+F lalu ketik nama, No ID, atau No Member.",
           "Lihat satu tim: tombol saring di judul kolom Jalur (No ID) → Text Filters → Contains → ketik No ID ketua tim.",
           "Lipat / buka tim: tanda − / + di kiri nomor baris, atau angka 1–8 di pojok kiri atas untuk melihat sampai jenjang tertentu.",
+          "Kolom Apresiasi di paling kanan berisi jabatan apresiasi yang sedang berlaku. Hanya keterangan: mengubahnya di Excel tidak berpengaruh.",
           "Sheet Petunjuk berisi cara mengisi perubahan beserta contoh; sheet Daftar berisi pilihan jabatan & kode cabang.",
         ],
       },

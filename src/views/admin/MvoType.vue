@@ -32,7 +32,7 @@
           hide-details variant="outlined" class="search-field" />
       </template>
       <template v-slot:datatable>
-        <v-data-table class="bg-grey-lighten-4 text-no-wrap" hover :headers="datatable.headers" :items="datatable.items"
+        <v-data-table class="bg-grey-lighten-4 text-no-wrap tabel-tipe" hover :headers="datatable.headers" :items="datatable.items"
           :search="datatable.search" :loading="isTableLoading" :items-per-page="10"
           @update:options="updateCurrentPageInfo">
           <template v-slot:item.level="{ item }">
@@ -40,6 +40,12 @@
           </template>
           <template v-slot:item.kode_no_id="{ item }">
             <span v-if="item.kode_mode" class="kode-chip">{{ formatKode(item) }}</span>
+            <span v-else>-</span>
+          </template>
+
+          <!-- Jenis Jabatan Apresiasi (aktif) yang boleh diberikan ke tipe ini; diatur di menu Jabatan Apresiasi -->
+          <template v-slot:item.apresiasi="{ item }">
+            <LencanaApresiasi v-if="apresiasiTipe(item).length" :daftar="apresiasiTipe(item)" :maks="3" />
             <span v-else>-</span>
           </template>
 
@@ -164,6 +170,15 @@
                 </v-col>
                 <v-col cols="12" class="detail-value jabatan-text">
                   {{ item.jabatan || 'Tidak ada Jabatan' }}
+                </v-col>
+              </v-row>
+
+              <v-row v-if="apresiasiTipe(item).length" class="mb-3">
+                <v-col cols="12" class="detail-label">
+                  <strong>Apresiasi yang tersedia:</strong>
+                </v-col>
+                <v-col cols="12" class="detail-value">
+                  <LencanaApresiasi :daftar="apresiasiTipe(item)" :maks="4" />
                 </v-col>
               </v-row>
 
@@ -318,6 +333,7 @@ import CardDataTable from "@/components/ui/CardDataTable.vue";
 import CardForm from "@/components/ui/CardForm.vue";
 import KodeNoIdFields from "@/components/ui/KodeNoIdFields.vue";
 import { useAppStore } from "@/stores/app.js";
+import { apresiasiState, bolehUntuk, muatApresiasi } from "@/utils/apresiasi";
 import { muatOwner, owner } from "@/utils/owner";
 import axios from "axios";
 import Cookies from "js-cookie";
@@ -333,6 +349,7 @@ export default {
   setup() {
     const app = useAppStore();
     muatOwner();
+    muatApresiasi();
     return {
       app,
       owner,
@@ -383,6 +400,7 @@ export default {
           { key: "star_icon", title: "Rating", sortable: false, align: "center" }, // Kolom icon bintang
           { key: "jabatan", title: "Jabatan" },
           { key: "kode_no_id", title: "Kode No ID", sortable: false },
+          { key: "apresiasi", title: "Apresiasi", sortable: false },
           { key: "action", title: "Actions", sortable: false, align: "center" },
         ],
         items: [],
@@ -441,6 +459,11 @@ export default {
       if (this.isLuarStruktur(item)) return "Di luar struktur";
       if (item.level === null || item.level === undefined || item.level === "") return "-";
       return Number(item.level) === 0 ? "0 · Di bawah Owner" : String(item.level);
+    },
+    apresiasiTipe(item) {
+      if (this.isLuarStruktur(item)) return [];
+      return Object.values(apresiasiState.jenis).filter((j) => j.aktif && bolehUntuk(j, item.id))
+        .sort((a, b) => a.urutan - b.urutan || a.id - b.id);
     },
     // Ringkasan aturan No ID untuk kolom tabel: "B01–B50", "TM01, TM02, …", "Turunan upline"
     formatKode(item) {
@@ -713,6 +736,21 @@ export default {
 </script>
 
 <style scoped>
+/* Kolom Actions (terakhir) terkunci di kanan supaya tombol Edit selalu terlihat */
+:deep(.tabel-tipe table > thead > tr > th:last-child),
+:deep(.tabel-tipe table > tbody > tr > td:last-child) {
+  position: sticky !important;
+  right: 0;
+  z-index: 3;
+  background-color: var(--baba-surface);
+  box-shadow: -4px 0 6px -2px rgba(0, 0, 0, 0.15);
+}
+
+:deep(.tabel-tipe table > thead > tr > th:last-child) {
+  background-color: var(--baba-gold-soft) !important;
+  z-index: 4;
+}
+
 .owner-strip {
   display: flex;
   align-items: flex-start;
