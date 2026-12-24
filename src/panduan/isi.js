@@ -746,7 +746,7 @@ export const PANDUAN = [
       {
         judul: "Melihat bagan penerima",
         isi: [
-          "Buka tab Bagan. Puncaknya nama apresiasi, cabangnya semua member yang menerimanya, urut dari jabatan tertinggi.",
+          "Buka tab Bagan. Puncaknya Owner sebagai pemberi (nama diambil otomatis, tidak perlu diisi), di bawahnya nama setiap apresiasi, lalu semua member yang menerimanya, urut dari jabatan tertinggi.",
           "Ketuk nama apresiasi untuk menutup atau membuka cabangnya. Ketuk kartu member untuk melihat alasan, masa berlaku, dan tombol Cabut.",
           "Garis di bagan hanya berarti “menerima apresiasi ini”, bukan hubungan upline dan downline. Posisi mereka di jaringan dilihat di Struktur Akun.",
         ],

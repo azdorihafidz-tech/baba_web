@@ -1,9 +1,19 @@
 <template>
-  <!-- Bagan Jabatan Apresiasi: akar = jenis, cabang = penerimanya. Garis = "menerima apresiasi ini", bukan upline/downline.
+  <!-- Bagan Jabatan Apresiasi: Owner (pemberi) → jenis → penerimanya. Garis = "menerima apresiasi ini", bukan upline/downline.
+       Satu jenis: lurus di bawah Owner. Beberapa jenis: disusun ke bawah, disambung garis tegak di kiri (rel).
        Sebaris bila muat; bila tidak, penerima dibagi ke beberapa kolom dengan garis di sisi kiri (HP: satu kolom). -->
-  <div ref="wadah" class="bagan">
-    <section v-for="k in susunan" :key="k.jenis.id" class="pohon" :class="{ 'pohon--kiri': k.terbuka && k.kolom.length === 1 && !k.sebaris }">
-      <button type="button" class="akar" :style="{ '--warna': `var(--baba-apr-${k.jenis.warna})`, '--teks': k.jenis.warna === 'emas' ? 'var(--baba-ink)' : '#fff' }"
+  <div ref="wadah" class="bagan" :class="{ 'bagan--rel': berRel, 'bagan--kiri': kiri }">
+    <div v-if="owner && kelompok.length" class="puncak">
+      <div class="owner">
+        <span class="akar-ikon owner-ikon"><v-icon size="22">mdi-crown</v-icon></span>
+        <span class="akar-teks"><small>{{ owner.jabatan }} · {{ owner.no_id }}</small><b>{{ owner.nama }}</b></span>
+      </div>
+      <div class="batang" />
+      <div v-if="berRel && !kiri" class="palang" />
+    </div>
+    <div class="isi">
+    <section v-for="k in susunan" :key="k.jenis.id" class="pohon" :class="{ 'pohon--kiri': kiri }">
+      <div class="kepala"><button type="button" class="akar" :style="{ '--warna': `var(--baba-apr-${k.jenis.warna})`, '--teks': k.jenis.warna === 'emas' ? 'var(--baba-ink)' : '#fff' }"
         :aria-expanded="k.terbuka" @click="tutup[k.jenis.id] = k.terbuka">
         <span class="akar-ikon"><v-icon size="22">{{ k.jenis.ikon }}</v-icon></span>
         <span class="akar-teks">
@@ -11,7 +21,7 @@
           <small>{{ k.jumlah }} penerima<template v-if="!k.jenis.aktif"> · nonaktif</template></small>
         </span>
         <v-icon size="18">{{ k.terbuka ? "mdi-chevron-up" : "mdi-chevron-down" }}</v-icon>
-      </button>
+      </button></div>
 
       <template v-if="k.terbuka">
         <div class="batang" />
@@ -33,12 +43,14 @@
         <v-btn v-if="k.sisa" class="mt-3" variant="text" color="#B8890F" @click="batas[k.jenis.id] = (batas[k.jenis.id] || BATAS) + BATAS">Tampilkan lagi ({{ k.sisa }})</v-btn>
       </template>
     </section>
+    </div>
   </div>
 </template>
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import { masaBerlaku } from "@/utils/apresiasi";
+import { muatOwner, owner } from "@/utils/owner";
 
 const props = defineProps({
   kelompok: { type: Array, default: () => [] }, // [{ jenis, daftar: [penerima] }]
@@ -47,6 +59,7 @@ const props = defineProps({
 defineEmits(["pilih"]);
 
 const LEBAR_KOLOM = 236; // lebar kartu terkecil yang masih enak dibaca + jaraknya
+const LEBAR_REL = 28; // ruang garis tegak di kiri (--rel)
 const BATAS = 60;
 const wadah = ref(null);
 const lebar = ref(0);
@@ -55,6 +68,7 @@ const batas = reactive({});
 
 let pengamat = null;
 onMounted(() => {
+  muatOwner(); // gagal / belum ditetapkan = bagan tetap tampil tanpa Owner
   lebar.value = wadah.value.clientWidth;
   pengamat = new ResizeObserver(([e]) => { lebar.value = e.contentRect.width; });
   pengamat.observe(wadah.value);
@@ -67,23 +81,58 @@ const urut = (a, b) => jenjang(a) - jenjang(b)
   || String(a.no_id || "").localeCompare(String(b.no_id || ""), "id", { numeric: true })
   || String(a.nama).localeCompare(String(b.nama), "id");
 
-const susunan = computed(() => {
-  const muat = Math.max(1, Math.floor(lebar.value / LEBAR_KOLOM));
-  return props.kelompok.map(({ jenis, daftar }) => {
+const berRel = computed(() => !!owner.value && props.kelompok.length > 1);
+const muat = computed(() => Math.max(1, Math.floor((lebar.value - (berRel.value ? LEBAR_REL : 0)) / LEBAR_KOLOM)));
+// HP: semua rata kiri dalam satu kolom, kecuali hanya satu jenis dengan satu penerima (lurus di tengah)
+const kiri = computed(() => muat.value === 1 && (props.kelompok.length > 1 || props.kelompok[0]?.daftar.length > 1));
+const susunan = computed(() => props.kelompok.map(({ jenis, daftar }) => {
     const tampil = [...daftar].sort(urut).slice(0, batas[jenis.id] || BATAS);
-    const n = Math.min(muat, tampil.length);
+    const n = Math.min(muat.value, tampil.length);
     // Dibaca ke kanan lalu ke bawah: orang ke-i masuk kolom i % n
     const kolom = Array.from({ length: n }, (_, c) => tampil.filter((_, i) => i % n === c));
-    return { jenis, jumlah: daftar.length, sisa: daftar.length - tampil.length, kolom, sebaris: tampil.length <= muat, terbuka: !tutup[jenis.id] };
-  });
-});
+    return { jenis, jumlah: daftar.length, sisa: daftar.length - tampil.length, kolom, sebaris: !kiri.value && tampil.length <= muat.value, terbuka: !tutup[jenis.id] };
+  }));
 </script>
 
 <style scoped>
 .bagan {
   --garis: 2px solid var(--baba-gold);
   --turun: 22px;
+  --rel: 28px;
   padding: 4px 2px 12px;
+}
+
+/* Owner di puncak */
+.puncak {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.owner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  padding: 10px 18px 10px 10px;
+  border: 2px solid var(--baba-gold);
+  border-radius: var(--baba-radius);
+  color: #fff;
+  background: var(--baba-ink);
+  box-shadow: var(--baba-shadow);
+}
+
+.owner-ikon {
+  --teks: var(--baba-ink);
+  --warna: var(--baba-gold);
+}
+
+.kepala {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
 }
 
 .pohon {
@@ -92,10 +141,94 @@ const susunan = computed(() => {
   align-items: center;
 }
 
-.pohon + .pohon {
+.bagan:not(.bagan--rel) .pohon + .pohon {
   margin-top: 22px;
   padding-top: 22px;
   border-top: 1px dashed var(--baba-border);
+}
+
+/* Beberapa jenis di bawah Owner: garis tegak di kiri, mendatar ke setiap nama apresiasi */
+.bagan--rel .pohon {
+  position: relative;
+  margin: 0;
+  padding: var(--turun) 0 0 var(--rel);
+  border: 0;
+}
+
+.bagan--rel .pohon::before,
+.bagan--rel .kepala::before,
+.bagan--rel .kepala::after {
+  content: "";
+  position: absolute;
+}
+
+.bagan--rel .pohon::before {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-left: var(--garis);
+}
+
+.bagan--rel .pohon:last-child::before {
+  bottom: auto;
+  height: var(--turun);
+}
+
+.bagan--rel .pohon:last-child .kepala::before {
+  top: 0;
+  left: calc(-1 * var(--rel));
+  height: 50%;
+  border-left: var(--garis);
+}
+
+.bagan--rel .kepala::after {
+  top: calc(50% - 1px);
+  left: calc(-1 * var(--rel));
+  right: 50%;
+  border-top: var(--garis);
+}
+
+.bagan--rel .akar {
+  position: relative;
+  z-index: 1; /* menutup garis mendatar di belakangnya */
+}
+
+.bagan--rel .puncak {
+  padding-left: var(--rel);
+}
+
+.palang {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(50% + var(--rel) / 2 + 1px);
+  border-top: var(--garis);
+}
+
+/* HP: rata kiri */
+.bagan--kiri {
+  --rel: 16px;
+}
+
+.bagan--kiri .puncak {
+  align-items: flex-start;
+  padding-left: 0;
+}
+
+.bagan--kiri .puncak .batang {
+  margin-left: 20px;
+}
+
+.bagan--kiri.bagan--rel .puncak .batang {
+  height: 4px;
+}
+
+.bagan--kiri.bagan--rel .isi {
+  margin-left: 20px;
+}
+
+.bagan--kiri .kepala {
+  justify-content: flex-start;
 }
 
 /* Akar */

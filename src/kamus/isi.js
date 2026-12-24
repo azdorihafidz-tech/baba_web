@@ -340,7 +340,7 @@ export const KAMUS = [
     alur: ["Buat jenis apresiasi", "Beri ke member (tanggal + alasan)", "Lencana tampil & member mendapat lonceng", "Berakhir sendiri menurut tanggal, atau dicabut"],
     tombol: [
       { t: "Beri Apresiasi", j: "Lencana tampil untuk semua member mulai tanggal Mulai; member mendapat lonceng; tercatat di Riwayat. Tidak ada data yang dikirim ke ERP." },
-      { t: "Tab Bagan", j: "Bagan dengan nama apresiasi di puncak dan penerimanya sebagai cabang. Ketuk member untuk rincian. Tidak mengubah data." },
+      { t: "Tab Bagan", j: "Bagan dengan Owner di puncak sebagai pemberi, lalu nama apresiasi, lalu penerimanya. Ketuk member untuk rincian. Tidak mengubah data." },
       { t: "Cabut", j: "Lencana hilang dari semua menu, member mendapat lonceng berisi alasannya, tercatat di Riwayat." },
       { t: "Tambah jenis / pensil", j: "Mengubah nama, ikon, atau warna langsung mengubah lencana semua penerimanya. Mengubah batas jabatan tidak mencabut penerima lama." },
       { t: "Hapus (tempat sampah)", j: "Hanya ada pada jenis yang belum pernah diberikan." },
